@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Mini Windows OS - Windows Pack</title>
+
+<style>
+body{
+    margin:0;
+    font-family:Arial;
+    background:linear-gradient(135deg,#1e90ff,#003b73);
+    background-size:cover;
+    background-position:center;
+    height:100vh;
+    overflow:hidden;
+}
+
+.icon{
+    width:90px;
+    color:white;
+    text-align:center;
+    cursor:grab;
+    position:absolute;
+    user-select:none;
+    text-shadow:2px 2px 5px black;
+}
+
+.window{
+    display:none;
+    position:absolute;
+    top:80px;
+    left:160px;
+    width:720px;
+    height:500px;
+    background:white;
+    border:2px solid #0078d7;
+    box-shadow:0 0 20px black;
+}
+
+.titlebar{
+    background:#0078d7;
+    color:white;
+    padding:10px;
+    font-weight:bold;
+    cursor:move;
+    user-select:none;
+}
+
+.closebtn{
+    float:right;
+    background:red;
+    color:white;
+    border:none;
+    padding:3px 10px;
+    cursor:pointer;
+}
+
+.taskbar{
+    position:fixed;
+    bottom:0;
+    left:0;
+    width:100%;
+    height:45px;
+    background:#202020;
+    color:white;
+    display:flex;
+    align-items:center;
+    z-index:9998;
+}
+
+.start{
+    background:#0078d7;
+    padding:12px 20px;
+    cursor:pointer;
+}
+
+#taskApps{
+    display:flex;
+    gap:8px;
+    margin-left:10px;
+    flex:1;
+    overflow:auto;
+}
+
+.taskButton{
+    background:#333;
+    color:white;
+    border:1px solid #777;
+    padding:7px 12px;
+    cursor:pointer;
+}
+
+#clock{
+    padding-right:15px;
+}
+
+#startMenu{
+    display:none;
+    position:fixed;
+    bottom:45px;
+    left:0;
+    width:260px;
+    background:white;
+    border:2px solid black;
+    box-shadow:0 0 15px black;
+    z-index:9999;
+}
+
+.menuitem{
+    padding:10px;
+    cursor:pointer;
+}
+
+.menuitem:hover{
+    background:#dbe9ff;
+}
+
+textarea{
+    width:96%;
+    height:340px;
+    margin:10px;
+    font-size:16px;
+}
+
+.browserbar{
+    background:#ddd;
+    padding:8px;
+    display:flex;
+    gap:5px;
+}
+
+.browserbar input{
+    flex:1;
+    padding:8px;
+}
+
+iframe{
+    width:100%;
+    height:410px;
+    border:none;
+}
+
+.fileItem{
+    padding:10px;
+    border-bottom:1px solid #ccc;
+}
+
+.fileItem:hover{
+    background:#e6f0ff;
+}
+
+.calculator{
+    width:300px;
+    margin:30px auto;
+    background:#222;
+    padding:15px;
+    border-radius:10px;
+}
+
+#calcDisplay{
+    width:95%;
+    height:50px;
+    font-size:25px;
+    text-align:right;
+}
+
+.calcButtons{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:8px;
+    margin-top:10px;
+}
+
+.calcButtons button{
+    padding:18px;
+    font-size:20px;
+}
+
+#snakeCanvas{
+    background:black;
+    display:block;
+    margin:20px auto;
+}
+
+.paintCanvas{
+    border:2px solid black;
+    background:white;
+    display:block;
+    margin:10px auto;
+}
+
+.appContent{
+    padding:15px;
+}
+</style>
+</head>
+
+<body>
+
+<!-- DESKTOP ICONS -->
+
+<div class="icon" style="left:20px;top:20px;" onclick="openWindow('browser')">🌐<br>Browser</div>
+<div class="icon" style="left:20px;top:110px;" onclick="openWindow('files')">📁<br>Files</div>
+<div class="icon" style="left:20px;top:200px;" onclick="openWindow('notes')">📝<br>Notes</div>
+<div class="icon" style="left:20px;top:290px;" onclick="openWindow('calculator')">🧮<br>Calculator</div>
+
+<div class="icon" style="left:130px;top:20px;" onclick="openWindow('settings')">⚙️<br>Settings</div>
+<div class="icon" style="left:130px;top:110px;" onclick="openWindow('music')">🎵<br>Music</div>
+<div class="icon" style="left:130px;top:200px;" onclick="openWindow('paint')">🎨<br>Paint</div>
+<div class="icon" style="left:130px;top:290px;" onclick="openWindow('terminal')">⌨️<br>Terminal</div>
+
+<div class="icon" style="left:240px;top:20px;" onclick="openWindow('calendar')">📅<br>Calendar</div>
+<div class="icon" style="left:240px;top:110px;" onclick="openWindow('taskmanager')">📊<br>Task Manager</div>
+<div class="icon" style="left:240px;top:200px;" onclick="openWindow('runbox')">▶️<br>Run</div>
+<div class="icon" style="left:240px;top:290px;" onclick="openWindow('recycle')">🗑️<br>Recycle Bin</div>
+
+<div class="icon" style="left:350px;top:20px;" onclick="openWindow('snake')">🎮<br>Snake</div>
+<div class="icon" style="left:350px;top:110px;" onclick="openWindow('clicker')">🖱️<br>Clicker</div>
+
+<!-- START MENU -->
+
+<div id="startMenu">
+<div class="menuitem" onclick="openWindow('browser')">🌐 Browser</div>
+<div class="menuitem" onclick="openWindow('files')">📁 Files</div>
+<div class="menuitem" onclick="openWindow('notes')">📝 Notes</div>
+<div class="menuitem" onclick="openWindow('calculator')">🧮 Calculator</div>
+<div class="menuitem" onclick="openWindow('settings')">⚙️ Settings</div>
+<div class="menuitem" onclick="openWindow('music')">🎵 Music</div>
+<div class="menuitem" onclick="openWindow('paint')">🎨 Paint</div>
+<div class="menuitem" onclick="openWindow('terminal')">⌨️ Terminal</div>
+<div class="menuitem" onclick="openWindow('calendar')">📅 Calendar</div>
+<div class="menuitem" onclick="openWindow('taskmanager')">📊 Task Manager</div>
+<div class="menuitem" onclick="openWindow('runbox')">▶️ Run</div>
+<div class="menuitem" onclick="openWindow('recycle')">🗑️ Recycle Bin</div>
+<div class="menuitem" onclick="shutdownOS()">⏻ Shut Down</div>
+</div>
+
+<!-- BROWSER -->
+
+<div id="browser" class="window">
+<div class="titlebar">Web Browser <button class="closebtn" onclick="closeWindow('browser')">X</button></div>
+<div class="browserbar">
+<input id="url" value="https://example.com">
+<button onclick="goWebsite()">Go</button>
+</div>
+<iframe id="webframe" src="https://example.com"></iframe>
+</div>
+
+<!-- FILES -->
+
+<div id="files" class="window">
+<div class="titlebar">Files <button class="closebtn" onclick="closeWindow('files')">X</button></div>
+<div class="appContent">
+<h2>File Explorer</h2>
+<input type="file" multiple onchange="uploadFiles(event)">
+<br><br>
+<div id="fileList"></div>
+</div>
+</div>
+
+<!-- NOTES -->
+
+<div id="notes" class="window">
+<div class="titlebar">Notes <button class="closebtn" onclick="closeWindow('notes')">X</button></div>
+<input id="noteName" placeholder="File name" style="margin:10px;padding:8px;width:250px;">
+<button onclick="saveNoteFile()">Save</button>
+<button onclick="newNoteFile()">New</button>
+<textarea id="noteText">Type notes here...</textarea>
+</div>
+
+<!-- CALCULATOR -->
+
+<div id="calculator" class="window">
+<div class="titlebar">Calculator <button class="closebtn" onclick="closeWindow('calculator')">X</button></div>
+<div class="calculator">
+<input id="calcDisplay" readonly>
+<div class="calcButtons">
+<button onclick="clearCalc()">C</button>
+<button onclick="addCalc('/')">÷</button>
+<button onclick="addCalc('*')">×</button>
+<button onclick="deleteCalc()">⌫</button>
+<button onclick="addCalc('7')">7</button>
+<button onclick="addCalc('8')">8</button>
+<button onclick="addCalc('9')">9</button>
+<button onclick="addCalc('-')">-</button>
+<button onclick="addCalc('4')">4</button>
+<button onclick="addCalc('5')">5</button>
+<button onclick="addCalc('6')">6</button>
+<button onclick="addCalc('+')">+</button>
+<button onclick="addCalc('1')">1</button>
+<button onclick="addCalc('2')">2</button>
+<button onclick="addCalc('3')">3</button>
+<button onclick="calculate()">=</button>
+<button onclick="addCalc('0')">0</button>
+<button onclick="addCalc('.')">.</button>
+<button onclick="addCalc('(')">(</button>
+<button onclick="addCalc(')')">)</button>
+</div>
+</div>
+</div>
+
+<!-- SETTINGS -->
+
+<div id="settings" class="window">
+<div class="titlebar">Settings <button class="closebtn" onclick="closeWindow('settings')">X</button></div>
+<div class="appContent">
+<h2>Settings</h2>
+
+<h3>Background Image</h3>
+<input type="file" accept="image/*" onchange="changeBackgroundFile(event)">
+<br><br>
+<input id="wallpaperURL" placeholder="Paste image URL" style="padding:8px;width:80%;">
+<button onclick="changeWallpaperURL()">Apply</button>
+
+<hr>
+
+<h3>Background Color</h3>
+<input type="color" id="bgColor">
+<button onclick="changeBackgroundColor()">Apply</button>
+
+<hr>
+
+<h3>Window Color</h3>
+<input type="color" id="windowColor">
+<button onclick="changeWindowColor()">Apply</button>
+
+<hr>
+
+<button onclick="resetSettings()">Reset Settings</button>
+</div>
+</div>
+
+<!-- MUSIC -->
+
+<div id="music" class="window">
+<div class="titlebar">Music Player <button class="closebtn" onclick="closeWindow('music')">X</button></div>
+<div class="appContent">
+<h2>MP3 Player</h2>
+<input type="file" accept="audio/mp3,audio/mpeg" onchange="loadMP3(event)">
+<br><br>
+<audio id="musicPlayer" controls style="width:100%;"></audio>
+<h3 id="songName">No song loaded</h3>
+</div>
+</div>
+
+<!-- PAINT -->
+
+<div id="paint" class="window">
+<div class="titlebar">Paint <button class="closebtn" onclick="closeWindow('paint')">X</button></div>
+<div class="appContent">
+<input type="color" id="paintColor" value="#000000">
+<button onclick="clearPaint()">Clear</button>
+<canvas id="paintCanvas" class="paintCanvas" width="600" height="330"></canvas>
+</div>
+</div>
+
+<!-- TERMINAL -->
+
+<div id="terminal" class="window">
+<div class="titlebar">Terminal <button class="closebtn" onclick="closeWindow('terminal')">X</button></div>
+<div class="appContent" style="background:black;color:lime;height:420px;">
+<div id="terminalOutput">MiniOS Terminal<br>Type help and press Enter.<br><br></div>
+<input id="terminalInput" onkeydown="terminalCommand(event)" style="width:95%;background:black;color:lime;border:1px solid lime;padding:8px;">
+</div>
+</div>
+
+<!-- CALENDAR -->
+
+<div id="calendar" class="window">
+<div class="titlebar">Calendar <button class="closebtn" onclick="closeWindow('calendar')">X</button></div>
+<div class="appContent">
+<h2 id="calendarTitle"></h2>
+<div id="calendarBox"></div>
+</div>
+</div>
+
+<!-- TASK MANAGER -->
+
+<div id="taskmanager" class="window">
+<div class="titlebar">Task Manager <button class="closebtn" onclick="closeWindow('taskmanager')">X</button></div>
+<div class="appContent">
+<h2>Running Apps</h2>
+<div id="runningApps"></div>
+</div>
+</div>
+
+<!-- RUN BOX -->
+
+<div id="runbox" class="window">
+<div class="titlebar">Run <button class="closebtn" onclick="closeWindow('runbox')">X</button></div>
+<div class="appContent">
+<h2>Run</h2>
+<p>Type app name: browser, files, notes, calculator, settings, music, paint, terminal, calendar</p>
+<input id="runInput" style="padding:8px;width:80%;">
+<button onclick="runApp()">Run</button>
+</div>
+</div>
+
+<!-- RECYCLE BIN -->
+
+<div id="recycle" class="window">
+<div class="titlebar">Recycle Bin <button class="closebtn" onclick="closeWindow('recycle')">X</button></div>
+<div class="appContent">
+<h2>Recycle Bin</h2>
+<div id="recycleList">Empty.</div>
+</div>
+</div>
+
+<!-- SNAKE -->
+
+<div id="snake" class="window">
+<div class="titlebar">Snake Game <button class="closebtn" onclick="closeWindow('snake')">X</button></div>
+<canvas id="snakeCanvas" width="400" height="400"></canvas>
+</div>
+
+<!-- CLICKER -->
+
+<div id="clicker" class="window">
+<div class="titlebar">Clicker <button class="closebtn" onclick="closeWindow('clicker')">X</button></div>
+<div class="appContent" style="text-align:center;">
+<h1>Points</h1>
+<h2 id="score">0</h2>
+<button onclick="clickGame()" style="padding:20px;font-size:20px;">CLICK</button>
+</div>
+</div>
+
+<!-- TASKBAR -->
+
+<div class="taskbar">
+<div class="start" onclick="toggleStart()">Start</div>
+<div id="taskApps"></div>
+<div id="clock">00:00</div>
+</div>
+
+<script>
+let topZ = 10;
+let snakeTimer = null;
+let uploadedFiles = [];
+let deletedFiles = [];
+
+function toggleStart(){
+    let menu = document.getElementById("startMenu");
+    menu.style.display = menu.style.display === "block" ? "none" : "block";
+}
+
+function openWindow(id){
+    let win = document.getElementById(id);
+    win.style.display = "block";
+    topZ++;
+    win.style.zIndex = topZ;
+    document.getElementById("startMenu").style.display = "none";
+    addTaskbarApp(id,id);
+
+    if(id === "snake" && snakeTimer === null){
+        snakeTimer = setInterval(drawGame,120);
+    }
+
+    if(id === "files") showFiles();
+    if(id === "calendar") buildCalendar();
+    if(id === "taskmanager") showRunningApps();
+    if(id === "recycle") showRecycle();
+}
+
+function closeWindow(id){
+    document.getElementById(id).style.display = "none";
+    removeTaskbarApp(id);
+
+    if(id === "snake"){
+        clearInterval(snakeTimer);
+        snakeTimer = null;
+    }
+}
+
+function addTaskbarApp(id,name){
+    if(document.getElementById("task-" + id)) return;
+
+    let btn = document.createElement("button");
+    btn.id = "task-" + id;
+    btn.className = "taskButton";
+    btn.innerText = name;
+    btn.onclick = function(){ openWindow(id); };
+
+    document.getElementById("taskApps").appendChild(btn);
+}
+
+function removeTaskbarApp(id){
+    let btn = document.getElementById("task-" + id);
+    if(btn) btn.remove();
+}
+
+function updateClock(){
+    let now = new Date();
+    document.getElementById("clock").innerText =
+    now.toLocaleTimeString([], {hour:"2-digit", minute:"2-digit"});
+}
+setInterval(updateClock,1000);
+updateClock();
+
+function makeMovableWindows(){
+    document.querySelectorAll(".window").forEach(win=>{
+        let bar = win.querySelector(".titlebar");
+
+        bar.onmousedown = function(e){
+            if(e.target.classList.contains("closebtn")) return;
+
+            topZ++;
+            win.style.zIndex = topZ;
+
+            let offsetX = e.clientX - win.offsetLeft;
+            let offsetY = e.clientY - win.offsetTop;
+
+            document.onmousemove = function(e){
+                win.style.left = e.clientX - offsetX + "px";
+                win.style.top = e.clientY - offsetY + "px";
+            };
+
+            document.onmouseup = function(){
+                document.onmousemove = null;
+                document.onmouseup = null;
+            };
+        };
+    });
+}
+
+function makeMovableIcons(){
+    document.querySelectorAll(".icon").forEach(icon=>{
+        icon.onmousedown = function(e){
+            let offsetX = e.clientX - icon.offsetLeft;
+            let offsetY = e.clientY - icon.offsetTop;
+
+            document.onmousemove = function(e){
+                icon.style.left = e.clientX - offsetX + "px";
+                icon.style.top = e.clientY - offsetY + "px";
+            };
+
+            document.onmouseup = function(){
+                document.onmousemove = null;
+                document.onmouseup = null;
+            };
+        };
+    });
+}
+
+makeMovableWindows();
+makeMovableIcons();
+
+/* Browser */
+function goWebsite(){
+    let url = document.getElementById("url").value;
+    if(!url.startsWith("http")) url = "https://" + url;
+    document.getElementById("webframe").src = url;
+}
+
+/* Files */
+function uploadFiles(event){
+    for(let file of event.target.files){
+        uploadedFiles.push(file);
+    }
+    showFiles();
+}
+
+function showFiles(){
+    let list = document.getElementById("fileList");
+    list.innerHTML = "";
+
+    if(uploadedFiles.length === 0){
+        list.innerHTML = "<p>No files yet.</p>";
+        return;
+    }
+
+    uploadedFiles.forEach((file,index)=>{
+        list.innerHTML += `
+        <div class="fileItem">
+        📄 ${file.name}
+        <button onclick="openUploadedFile(${index})" style="float:right;">Open</button>
+        <button onclick="deleteUploadedFile(${index})" style="float:right;margin-right:5px;">Delete</button>
+        </div>`;
+    });
+}
+
+function openUploadedFile(index){
+    let fileURL = URL.createObjectURL(uploadedFiles[index]);
+    window.open(fileURL);
+}
+
+function deleteUploadedFile(index){
+    deletedFiles.push(uploadedFiles[index].name);
+    uploadedFiles.splice(index,1);
+    showFiles();
+}
+
+/* Notes */
+let noteFiles = JSON.parse(localStorage.getItem("miniOSNotes")) || {};
+
+function saveNoteFile(){
+    let name = document.getElementById("noteName").value;
+    if(name === ""){
+        alert("Type a file name first.");
+        return;
+    }
+
+    noteFiles[name] = document.getElementById("noteText").value;
+    localStorage.setItem("miniOSNotes",JSON.stringify(noteFiles));
+    alert("Saved!");
+}
+
+function newNoteFile(){
+    document.getElementById("noteName").value = "";
+    document.getElementById("noteText").value = "";
+}
+
+/* Calculator */
+function addCalc(value){ document.getElementById("calcDisplay").value += value; }
+function clearCalc(){ document.getElementById("calcDisplay").value = ""; }
+function deleteCalc(){
+    let d = document.getElementById("calcDisplay");
+    d.value = d.value.slice(0,-1);
+}
+function calculate(){
+    let d = document.getElementById("calcDisplay");
+    try{ d.value = eval(d.value); }
+    catch{ d.value = "Error"; }
+}
+
+/* Settings */
+function changeBackgroundFile(event){
+    let file = event.target.files[0];
+    if(!file) return;
+
+    let reader = new FileReader();
+    reader.onload = function(){
+        document.body.style.backgroundImage = "url('" + reader.result + "')";
+        localStorage.setItem("miniOSWallpaper",reader.result);
+    };
+    reader.readAsDataURL(file);
+}
+
+function changeWallpaperURL(){
+    let url = document.getElementById("wallpaperURL").value;
+    document.body.style.backgroundImage = "url('" + url + "')";
+    localStorage.setItem("miniOSWallpaper",url);
+}
+
+function changeBackgroundColor(){
+    let color = document.getElementById("bgColor").value;
+    document.body.style.backgroundImage = "none";
+    document.body.style.background = color;
+    localStorage.setItem("miniOSBgColor",color);
+}
+
+function changeWindowColor(){
+    let color = document.getElementById("windowColor").value;
+    document.querySelectorAll(".titlebar").forEach(bar=>{
+        bar.style.background = color;
+    });
+    localStorage.setItem("miniOSWindowColor",color);
+}
+
+function resetSettings(){
+    localStorage.clear();
+    location.reload();
+}
+
+let savedWallpaper = localStorage.getItem("miniOSWallpaper");
+if(savedWallpaper) document.body.style.backgroundImage = "url('" + savedWallpaper + "')";
+
+let savedBgColor = localStorage.getItem("miniOSBgColor");
+if(savedBgColor){
+    document.body.style.backgroundImage = "none";
+    document.body.style.background = savedBgColor;
+}
+
+let savedWindowColor = localStorage.getItem("miniOSWindowColor");
+if(savedWindowColor){
+    document.querySelectorAll(".titlebar").forEach(bar=>{
+        bar.style.background = savedWindowColor;
+    });
+}
+
+/* Music */
+function loadMP3(event){
+    let file = event.target.files[0];
+    if(!file) return;
+
+    document.getElementById("musicPlayer").src = URL.createObjectURL(file);
+    document.getElementById("songName").innerText = "Now loaded: " + file.name;
+}
+
+/* Paint */
+const paintCanvas = document.getElementById("paintCanvas");
+const paintCtx = paintCanvas.getContext("2d");
+let painting = false;
+
+paintCanvas.onmousedown = function(){ painting = true; };
+paintCanvas.onmouseup = function(){ painting = false; paintCtx.beginPath(); };
+paintCanvas.onmousemove = function(e){
+    if(!painting) return;
+
+    let rect = paintCanvas.getBoundingClientRect();
+    paintCtx.lineWidth = 4;
+    paintCtx.lineCap = "round";
+    paintCtx.strokeStyle = document.getElementById("paintColor").value;
+
+    paintCtx.lineTo(e.clientX - rect.left, e.clientY - rect.top);
+    paintCtx.stroke();
+    paintCtx.beginPath();
+    paintCtx.moveTo(e.clientX - rect.left, e.clientY - rect.top);
+};
+
+function clearPaint(){
+    paintCtx.clearRect(0,0,paintCanvas.width,paintCanvas.height);
+}
+
+/* Terminal */
+function terminalCommand(event){
+    if(event.key !== "Enter") return;
+
+    let input = document.getElementById("terminalInput");
+    let output = document.getElementById("terminalOutput");
+    let cmd = input.value.toLowerCase();
+
+    output.innerHTML += "> " + cmd + "<br>";
+
+    if(cmd === "help") output.innerHTML += "Commands: help, clear, time, apps, shutdown<br>";
+    else if(cmd === "clear") output.innerHTML = "";
+    else if(cmd === "time") output.innerHTML += new Date().toString() + "<br>";
+    else if(cmd === "apps") output.innerHTML += "browser files notes calculator settings music paint calendar taskmanager runbox recycle<br>";
+    else if(cmd === "shutdown") shutdownOS();
+    else output.innerHTML += "Unknown command.<br>";
+
+    input.value = "";
+}
+
+/* Calendar */
+function buildCalendar(){
+    let now = new Date();
+    document.getElementById("calendarTitle").innerText =
+    now.toLocaleString("default",{month:"long"}) + " " + now.getFullYear();
+
+    let days = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+    let html = "<table border='1' style='border-collapse:collapse;width:100%;text-align:center;'>";
+    html += "<tr>";
+
+    days.forEach(d=> html += "<th>" + d + "</th>");
+    html += "</tr><tr>";
+
+    let first = new Date(now.getFullYear(), now.getMonth(), 1).getDay();
+    let total = new Date(now.getFullYear(), now.getMonth()+1, 0).getDate();
+
+    for(let i=0;i<first;i++) html += "<td></td>";
+
+    for(let day=1; day<=total; day++){
+        html += "<td style='padding:12px;'>" + day + "</td>";
+        if((day + first) % 7 === 0) html += "</tr><tr>";
+    }
+
+    html += "</tr></table>";
+    document.getElementById("calendarBox").innerHTML = html;
+}
+
+/* Task Manager */
+function showRunningApps(){
+    let box = document.getElementById("runningApps");
+    box.innerHTML = "";
+
+    document.querySelectorAll(".window").forEach(win=>{
+        if(win.style.display === "block"){
+            box.innerHTML += `
+            <div class="fileItem">
+            ${win.id}
+            <button onclick="closeWindow('${win.id}')" style="float:right;">End Task</button>
+            </div>`;
+        }
+    });
+}
+
+/* Run */
+function runApp(){
+    let app = document.getElementById("runInput").value.toLowerCase();
+    if(document.getElementById(app)){
+        openWindow(app);
+    } else {
+        alert("App not found.");
+    }
+}
+
+/* Recycle */
+function showRecycle(){
+    let box = document.getElementById("recycleList");
+
+    if(deletedFiles.length === 0){
+        box.innerHTML = "Empty.";
+        return;
+    }
+
+    box.innerHTML = "";
+    deletedFiles.forEach(file=>{
+        box.innerHTML += "<div class='fileItem'>🗑️ " + file + "</div>";
+    });
+}
+
+/* Clicker */
+let points = 0;
+function clickGame(){
+    points++;
+    document.getElementById("score").innerText = points;
+}
+
+/* Snake */
+const canvas = document.getElementById("snakeCanvas");
+const ctx = canvas.getContext("2d");
+
+let snake = [{x:200,y:200}];
+let food = {x:100,y:100};
+let dx = 20;
+let dy = 0;
+
+document.addEventListener("keydown", direction);
+
+function direction(event){
+    if(document.getElementById("snake").style.display !== "block") return;
+
+    if(event.key === "ArrowUp" && dy === 0){ dx = 0; dy = -20; }
+    if(event.key === "ArrowDown" && dy === 0){ dx = 0; dy = 20; }
+    if(event.key === "ArrowLeft" && dx === 0){ dx = -20; dy = 0; }
+    if(event.key === "ArrowRight" && dx === 0){ dx = 20; dy = 0; }
+}
+
+function drawGame(){
+    ctx.clearRect(0,0,400,400);
+
+    ctx.fillStyle = "red";
+    ctx.fillRect(food.x,food.y,20,20);
+
+    ctx.fillStyle = "lime";
+    snake.forEach(part=>ctx.fillRect(part.x,part.y,20,20));
+
+    let head = {x: snake[0].x + dx, y: snake[0].y + dy};
+    snake.unshift(head);
+
+    if(head.x === food.x && head.y === food.y){
+        food = {
+            x: Math.floor(Math.random()*20)*20,
+            y: Math.floor(Math.random()*20)*20
+        };
+    } else {
+        snake.pop();
+    }
+
+    if(head.x < 0 || head.y < 0 || head.x >= 400 || head.y >= 400){
+        alert("Game Over");
+        resetSnake();
+    }
+}
+
+function resetSnake(){
+    snake = [{x:200,y:200}];
+    food = {x:100,y:100};
+    dx = 20;
+    dy = 0;
+}
+
+/* Shutdown */
+function shutdownOS(){
+    document.body.innerHTML = `
+    <div style="
+    width:100vw;
+    height:100vh;
+    background:black;
+    color:white;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    font-size:40px;
+    font-family:Arial;">
+    Shutting Down...
+    </div>`;
+}
+</script>
+
+</body>
+</html>
